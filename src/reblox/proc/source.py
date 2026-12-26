@@ -505,5 +505,8 @@ def open_source(pid: int | None = None, name: str | None = None,
         pids = find_pids(name or "RobloxPlayerBeta.exe")
         if not pids:
             raise LookupError(f"no process named {name or 'RobloxPlayerBeta.exe'} found")
+        if len(pids) > 1:       # the first one could be another account in another game
+            raise LookupError(f"{len(pids)} processes named {name or 'RobloxPlayerBeta.exe'} are open "
+                              f"({', '.join(map(str, pids))}); choose one with --pid")
         pid = pids[0]
     return LiveProcess(pid)

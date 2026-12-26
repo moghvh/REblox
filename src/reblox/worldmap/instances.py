@@ -66,6 +66,8 @@ class Index:
     def load(cls, path: str, src=None) -> "Index":
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
+        if not isinstance(d, dict) or "objects" not in d:
+            raise ValueError(f"{path} is no object list")
         return cls({r[0]: tuple(r[1:]) for r in d["objects"]}, src, d["children"], d.get("names"))
 
     def children_of(self, a: int) -> list[int]:
@@ -301,6 +303,8 @@ def cli_engine_export(args) -> int:
         layout = json.load(f)
     if args.index and os.path.isfile(args.index):
         idx = Index.load(args.index, src)
+    elif not args.offsets:
+        raise ValueError("without an object list (--index) this needs --offsets")
     else:
         with open(args.offsets, encoding="utf-8") as f:
             offs = json.load(f)["offsets"]

@@ -636,16 +636,16 @@ def settle(src, layout: dict, by_class: dict[str, list[int]], per_class: int = 6
 
 def cli_engine_ruler(args) -> int:
     from ..proc.source import open_source
-    with open(args.reflect, encoding="utf-8") as f:
-        classes = json.load(f)["classes"]
+    from ..project.model import part_of
+    classes = part_of(args.reflect, "classes")
     t = time.time()
     tag = f"{int(t) % 10**6:06d}"
     if args.meshes and not all(re.fullmatch(r"(rbxassetid://)?\d+", m) for m in args.meshes):
         print("--meshes takes asset ids")
         return 1
+    src = open_source(pid=args.pid, name=args.name)     # before anything is put in the user's place
     marks = make(classes, args.classes, tag, meshes=["rbxassetid://" + m.split("/")[-1] for m in args.meshes or ()])
     print(f"  {len(marks)} classes of markers made in Studio", flush=True)
-    src = open_source(pid=args.pid, name=args.name)
     where = find(src, tag)
     lay = solve(src, marks, where)
     finish(lay, classes)

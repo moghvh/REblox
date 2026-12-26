@@ -22,7 +22,8 @@ def register(sub) -> None:
     p.add_argument("--name", help="process image name")
     p.add_argument("--source", help="take this snapshot file (hard-linked, never moved) instead of reading the client")
     p.add_argument("--log", help="client log naming the world (default: the one the process writes)")
-    p.add_argument("--place", type=int, help="work on this place's existing capture; the client is not needed")
+    p.add_argument("--place", type=int, help="work on this place's existing capture; the client is not needed. With --source or --again: "
+                                              "refuse a snapshot of any other place")
     p.add_argument("--again", action="store_true", help="take a new snapshot; with --only, run those stages again")
     p.add_argument("--only", help=f"comma-separated stages: {','.join(STAGES)}")
     p.add_argument("--no-held", action="store_true", help="skip what running scripts hold (the slow stage)")
@@ -76,7 +77,7 @@ def cli_capture(args) -> int:
     try:
         project = Project(args.project)
         if args.source:
-            place = from_file(project, args.source, args.again, say)
+            place = from_file(project, args.source, args.again, say, args.place)
         elif not live:
             place = in_place(project.place(args.place), say)
         else:

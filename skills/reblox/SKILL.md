@@ -9,9 +9,9 @@ Commands are `reblox <cmd>` (or `python -m reblox <cmd>`). Add `--json` when par
 
 ## Start here: one project folder
 
-Every step takes `--project DIR` (over MCP: a folder inside the workspace) and `--place ID` (default: the main place).
+Every step takes `--project DIR` (over MCP: a folder inside the workspace) and `--place ID` (default: the main place). With several clients open, commands that read one stop and list the process ids: ask the user which one, then give `--pid`.
 
-1. `doctor`. Success: `ready to capture`; otherwise do the fixes it names. The user starts the client and joins; you never do.
+1. `doctor`. Success: `ready to capture`; otherwise do the fixes it names. With several clients open it is never ready: close all but one, or go on with `capture --pid`. The user starts the client and joins; you never do.
 2. `capture --project DIR`, then `status --project DIR` and `evidence --project DIR`. Success: the snapshot and scripts stages are `ok`; `status` names the next command.
 3. `properties`, `terrain`, `motion`, each with `--project DIR`. `properties` starts a Studio of its own on an empty place to measure. `motion --ask` finds the animations Roblox refuses to the user's place and recovers those the client had loaded; a clip it never loaded is not in the capture: play the part that uses it and capture again, or report it missing. Clips play locally in Studio; never upload them again to get around the refusal.
 4. `rebuild --project DIR`: a Studio project in `DIR/rebuild/<place id>` that runs the recovered client code. Fill its stand-in for the server in `ours/` (never overwritten). What the game had added to the captured character is put on every new one from `ServerStorage.CapturedCharacter`; `report.json` counts what was left out. The lessons below under "What the recording cannot hold" apply.

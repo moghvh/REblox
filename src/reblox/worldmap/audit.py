@@ -8,7 +8,6 @@ Two things break a rebuilt client silently:
 Both lists are candidates to look at, not verdicts: a constant list of body parts is keyed by objects too."""
 from __future__ import annotations
 
-import json
 
 
 def keyed_by_objects(tables: dict) -> list[tuple[int, int, str, str]]:
@@ -40,8 +39,8 @@ def started(tables: dict, cache: str, field: str | None = None) -> set[str]:
 
 
 def cli_engine_audit(args) -> int:
-    with open(args.held, encoding="utf-8") as f:
-        tables = json.load(f)["tables"]
+    from ..project.model import part_of
+    tables = part_of(args.held, "tables")
     found = keyed_by_objects(tables)
     print(f"{len(found)} recorded tables keyed by objects; state of the recorded session goes into `empty` of the overrides file:")
     for n, of, a, at in found[:args.top]:

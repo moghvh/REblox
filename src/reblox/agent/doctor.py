@@ -31,7 +31,7 @@ def _client() -> tuple[list[dict], int | None]:
     if sys.platform == "win32":
         pids = probe.find_pids()
         if len(pids) > 1:
-            detail, fix = f"{len(pids)} client processes", "leave one client open"
+            detail, fix = f"{len(pids)} client processes", "leave one open, or give `capture` the --pid of one"
         elif pids:
             try:
                 from ..proc.source import MEM_PRIVATE, LiveProcess

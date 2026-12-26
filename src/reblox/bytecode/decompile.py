@@ -172,6 +172,9 @@ def cli_decompile(args) -> int:
             return 0 if fine else DIFFERS
         return 0 if ok else 1
     chunks = getattr(args, "input", None) or os.path.join(out, "chunks")
+    if not os.path.isdir(chunks):
+        print(f"error: no folder {chunks}", file=sys.stderr)
+        return 1
     res = decompile_all(chunks, out,
                         getattr(args, "mode", None), getattr(args, "limit", None),
                         0 if getattr(args, "no_abort", False) else ABORT_AFTER)

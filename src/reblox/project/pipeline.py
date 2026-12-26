@@ -13,7 +13,7 @@ import time
 from functools import cached_property
 
 from ..proc.source import MEM_PRIVATE, DumpFile
-from .model import Place, Project
+from .model import Place, Project, emptied
 
 STAGES = ("snapshot", "scripts", "objects", "held", "map", "assets")
 SPARE = 1 << 30                 # bytes to leave free beside a new snapshot
@@ -33,13 +33,6 @@ def _write_json(path: str, value) -> None:
     with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(value, f, indent=1)
     os.replace(path + ".part", path)
-
-
-def _fresh(path: str) -> str:
-    """An empty stage folder: nothing of an earlier capture stays behind."""
-    shutil.rmtree(path, ignore_errors=True)
-    os.makedirs(path, exist_ok=True)
-    return path
 
 
 # ---------------------------------------------------------------- snapshot
@@ -92,13 +85,15 @@ def in_place(place: Place, say, seconds: float = 0.0) -> Place:
     return place
 
 
-def from_file(project: Project, source: str, again: bool, say) -> Place:
+def from_file(project: Project, source: str, again: bool, say, expect: int | None = None) -> Place:
     """Register a snapshot file: already in place, or hard-linked (else copied on the same disk) into it."""
     from ..places import stamp
     t0 = time.monotonic()
     if not os.path.isfile(source):
         raise Refused(f"no file {source}")
     pid = stamped_place(source)
+    if expect and pid != expect:
+        raise Refused(f"{source} is of place {pid}, not {expect}; nothing was changed")
     place = Place(project, pid)
     if os.path.exists(place.capture) and os.path.samefile(source, place.capture):
         return in_place(place, say, round(time.monotonic() - t0, 1))
@@ -260,7 +255,7 @@ def _scripts(c: Context) -> dict:
         named, unnamed, way = containers.name_or_not(c.src, args, blobs, c.text, lay=lay)
     except ValueError as e:
         limits.append(f"scripts are unnamed: {e}")
-    _fresh(out)
+    emptied(out)
     r = containers.write(out, named, unnamed, c.text)
     with open(os.path.join(out, "chunks.jsonl"), encoding="utf-8") as f:
         listed = sum(1 for _ in f)
@@ -323,7 +318,7 @@ def _objects(c: Context) -> dict:
 
 def _held(c: Context) -> dict:
     from ..bytecode.dump import dump
-    out = _fresh(c.place.path("held"))
+    out = emptied(c.place.path("held"))
     r = dump(c.place.capture, out, log=lambda m: print("  " + m, file=sys.stderr, flush=True))
     lost = r["top_level_functions"] - r["recovered"]
     limits = ["only scripts that had run and still held functions; Roblox's own scripts are left out"]
@@ -343,7 +338,7 @@ def _map(c: Context) -> dict:
     rows, rep = extract(c.src, c.layout())
     if not rep["ok"]:
         raise ValueError(rep.get("reason") or f"parts not read: {json.dumps(rep)[:300]}")
-    out = _fresh(c.place.path("map"))
+    out = emptied(c.place.path("map"))
     _jsonl(os.path.join(out, "parts.jsonl"), rows)
     with open(os.path.join(out, "map.rbxmx"), "w", encoding="utf-8") as f:
         f.write(model_xml(rows))
@@ -365,7 +360,7 @@ def _assets(c: Context) -> dict:
     whole = c.place.path("scripts", "whole")
     scripts = whole if c.place.done("scripts") and os.path.isdir(whole) else None
     assets = list_assets(c.src, Values(c.src, find_functions(c.src)).script_of, scripts)
-    out = _fresh(c.place.path("assets"))
+    out = emptied(c.place.path("assets"))
     write_list(os.path.join(out, "assets.jsonl"), assets)
     limits = ["ids are references only: whether Roblox serves an asset to you is not checked here (`engine assets`)"]
     if not scripts:

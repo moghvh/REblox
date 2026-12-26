@@ -20,6 +20,7 @@ from ..check import find_lune
 from ..engine.ruler import MAPS, OBJECT, UPLOADS, Properties, client_shift, sane, settle
 from ..motion import held
 from ..motion.rigs import turned
+from ..project.model import emptied
 from ..terrain.unions import STAND_IN
 from ..worldmap.instances import SCRIPTS, Exporter, Index, below, player_names, redactor
 from . import code, extras, messages, plan, removed, standin
@@ -297,7 +298,7 @@ def rebuild(place, *, scripts: str | None = None, layout: str | None = None, rob
         raise ValueError(f"{leaks} places still hold a player's name or account number; nothing was written")
 
     # the messages, the server stand-in, the project
-    shutil.rmtree(os.path.join(out, "generated"), ignore_errors=True)
+    emptied(os.path.join(out, "generated"))
     _write(os.path.join(out, "generated", "game.rbxmx"), whole)
     talk, in_body = [], below(idx, idx.children_of(p.body)) if p.body else set()
     for a in order:

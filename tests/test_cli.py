@@ -106,3 +106,43 @@ def test_names_outside_the_code_page_do_not_crash_a_pipe(tmp_path):
     r = subprocess.run([sys.executable, "-m", "reblox", "places", "candidates", str(tmp_path / "d")],
                        capture_output=True, env=env, timeout=60)
     assert r.returncode == 0 and b"123456789" in r.stdout
+
+
+def test_several_clients_are_never_chosen_between(monkeypatch, capsys):
+    from reblox.proc import probe
+    monkeypatch.setattr(source, "LiveProcess", lambda pid: pid)
+    monkeypatch.setattr(probe, "find_pids", lambda name: [10, 20])
+    with pytest.raises(LookupError, match="10, 20.*--pid"):
+        source.open_source()
+    assert source.open_source(pid=20) == 20
+    monkeypatch.setattr(probe, "find_pids", lambda name: [10])
+    assert source.open_source() == 10
+
+
+def test_an_ordinary_mistake_gives_one_line(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("REBLOX_DEBUG", raising=False)
+    missing = str(tmp_path / "no.luac")
+    assert main(["decompile", missing]) == 1
+    assert capsys.readouterr().err == f"error: No such file or directory: {missing}\n"
+    assert main(["decompile", "--input", str(tmp_path / "no"), "--out", str(tmp_path)]) == 1
+    assert "no folder" in capsys.readouterr().err
+    monkeypatch.setenv("REBLOX_DEBUG", "1")
+    with pytest.raises(FileNotFoundError):
+        main(["decompile", missing])
+
+
+@pytest.mark.parametrize("error, told", [(KeyboardInterrupt(), 130), (RuntimeError("Studio is not installed"), 1),
+                                         (KeyError("a mistake of ours"), None), (RecursionError(), None)])
+def test_only_errors_with_a_message_for_the_user_are_shortened(monkeypatch, error, told):
+    from reblox import cli
+    monkeypatch.delenv("REBLOX_DEBUG", raising=False)
+
+    def fail(args):
+        raise error
+    parser = type("P", (), {"parse_args": lambda self, argv: type("A", (), {"func": staticmethod(fail)})()})
+    monkeypatch.setattr(cli, "build_parser", parser)
+    if told is None:
+        with pytest.raises(type(error)):
+            main([])
+    else:
+        assert main([]) == told

@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import time
 
 FORMAT = 1
@@ -29,6 +30,17 @@ def _load(path: str, default):
             return json.load(f)
     except FileNotFoundError:
         return default
+    except ValueError as e:
+        raise ValueError(f"{path} is damaged: {e}") from None
+
+
+def part_of(path: str, key: str):
+    """What a JSON file holds under a key; ValueError when it is another kind of file."""
+    with open(path, encoding="utf-8"):      # a missing file is told as one
+        d = _load(path, None)
+    if not isinstance(d, dict) or key not in d:
+        raise ValueError(f"{path} has no {key!r}: not the file this needs")
+    return d[key]
 
 
 def _store(path: str, value) -> None:
@@ -36,6 +48,21 @@ def _store(path: str, value) -> None:
     with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(value, f, indent=1)
     os.replace(path + ".part", path)
+
+
+def emptied(path: str) -> str:
+    """The folder with nothing of an earlier run in it. OSError if a file stays, which would pass for a new one."""
+    for wait in (0, 0.2, 0.5, 1):       # a virus scanner or a closing program holds a file for a moment
+        time.sleep(wait)
+        shutil.rmtree(path, ignore_errors=True)
+        # an empty folder may stay: a program that watches it keeps it open. One that cannot be read may hold anything
+        hidden: list[str] = []
+        left = next((os.path.join(d, f) for d, _, files in os.walk(path, onerror=lambda e: hidden.append(e.filename)) for f in files),
+                    None) or next((d for d in hidden if os.path.lexists(d)), None)
+        if not left:
+            os.makedirs(path, exist_ok=True)
+            return path
+    raise OSError(f"{left} is from an earlier run and could not be deleted; close the program that uses it and run this again")
 
 
 class Place:
@@ -141,6 +168,8 @@ class Project:
         self.dir = os.path.abspath(path)
         self.file = os.path.join(self.dir, "project.json")
         self.data = _load(self.file, {"format": FORMAT, "main": None, "places": {}})
+        if not isinstance(self.data, dict):
+            raise ValueError(f"{self.file} is damaged: no project in it")
         if self.data.get("format") != FORMAT:
             raise ValueError(f"{self.file}: made by another version of this tool")
 
@@ -156,7 +185,7 @@ class Project:
         pid = place_id or self.data["main"]
         if not pid or str(pid) not in self.data["places"]:
             known = ", ".join(self.data["places"]) or "none"
-            raise LookupError(f"no place {pid or ''} in {self.dir} (known: {known}); run `capture` first")
+            raise LookupError(f"no place{f' {pid}' if pid else ''} in {self.dir} (known: {known}); run `capture` first")
         return Place(self, pid)
 
     def places(self) -> list[Place]:

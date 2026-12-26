@@ -222,3 +222,57 @@ def test_a_killed_stage_is_not_left_ok_and_keeps_the_capture_it_read(tmp_path, m
     monkeypatch.setitem(pipeline.RUN, "map", replaced)
     pipeline.stages(place, ["map"], True, lambda m: None)
     assert place.evidence()["map"]["stale"]
+
+
+def test_a_file_that_stays_from_an_earlier_run_stops_the_stage(tmp_path, monkeypatch):
+    from reblox.project import model
+    out = tmp_path / "map"
+    (out / "deep").mkdir(parents=True)
+    (out / "deep" / "old.jsonl").write_text("old")
+    monkeypatch.setattr(model.time, "sleep", lambda s: None)
+    with monkeypatch.context() as m:
+        m.setattr(model.shutil, "rmtree", lambda *a, **k: None)       # what a file another program holds does
+        with pytest.raises(OSError, match="old.jsonl is from an earlier run"):
+            model.emptied(str(out))
+    assert model.emptied(str(out)) == str(out) and not os.listdir(out)
+    with monkeypatch.context() as m:
+        m.setattr(model.shutil, "rmtree", lambda *a, **k: None)       # an empty folder that stays does no harm
+        assert model.emptied(str(out)) == str(out)
+
+
+def test_a_snapshot_of_another_place_than_asked_for_is_refused(tmp_path, monkeypatch, capsys):
+    ran = fake_stages(monkeypatch)
+    src, out = snapshot(tmp_path / "a.readump"), str(tmp_path / "g")
+    assert main(["capture", "--project", out, "--source", src, "--place", "78"]) == 1
+    assert "is of place 77, not 78" in capsys.readouterr().err and not ran and not os.path.exists(out)
+    assert main(["capture", "--project", out, "--source", src, "--place", "77"]) == 0 and ran
+
+
+def test_a_damaged_project_file_is_named(tmp_path, capsys):
+    for text in ("{", "[]"):
+        (tmp_path / "project.json").write_text(text)
+        assert main(["status", "--project", str(tmp_path)]) == 1
+        assert "project.json is damaged" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(os.name == "nt" or getattr(os, "geteuid", lambda: 0)() == 0, reason="needs a folder its owner cannot read")
+def test_a_folder_that_cannot_be_read_is_not_taken_for_empty(tmp_path, monkeypatch):
+    from reblox.project import model
+    monkeypatch.setattr(model.time, "sleep", lambda s: None)
+    shut = tmp_path / "map" / "shut"
+    shut.mkdir(parents=True)
+    (shut / "old").write_text("old")
+    shut.chmod(0)
+    try:
+        with pytest.raises(OSError, match="shut is from an earlier run"):
+            model.emptied(str(tmp_path / "map"))
+    finally:
+        shut.chmod(0o700)
+
+
+def test_the_ruler_puts_nothing_in_studio_before_it_has_a_client(tmp_path, monkeypatch, capsys):
+    from reblox.engine import ruler
+    (tmp_path / "r.json").write_text('{"classes": {}}')
+    monkeypatch.setattr(ruler, "make", lambda *a, **k: pytest.fail("made markers"))
+    assert main(["engine", "ruler", "Part", "--reflect", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 1
+    assert "no process" in capsys.readouterr().err

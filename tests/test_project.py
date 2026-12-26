@@ -67,6 +67,5 @@ def test_a_command_that_is_killed_does_not_leave_its_older_result_ok(tmp_path, m
     def killed(*_a, **_k):
         raise KeyboardInterrupt
     monkeypatch.setattr("reblox." + where, killed)
-    with pytest.raises(KeyboardInterrupt):
-        main([stage, "--project", str(tmp_path)])
+    assert main([stage, "--project", str(tmp_path)]) == 130
     assert not place.done(stage) and place.unusable(stage)

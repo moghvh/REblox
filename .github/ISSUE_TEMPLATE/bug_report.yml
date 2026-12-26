@@ -9,7 +9,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: The command you ran, what you expected, and what you got, with the full error.
+      description: The command you ran, what you expected, and what you got, with the full error (run it again with the environment variable REBLOX_DEBUG set to 1). Take account names out of it.
     validations:
       required: true
   - type: textarea

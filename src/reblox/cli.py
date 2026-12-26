@@ -467,6 +467,21 @@ def main(argv: list[str] | None = None) -> int:
         except OSError:
             pass
         return 0
+    except KeyboardInterrupt:
+        print("stopped", file=sys.stderr)
+        return 130
+    except (OSError, LookupError, ValueError, RuntimeError) as e:
+        # what the code raises with a message for the user; a KeyError or RecursionError is a mistake of ours
+        if os.environ.get("REBLOX_DEBUG") or isinstance(e, (KeyError, IndexError, RecursionError, NotImplementedError)):
+            raise
+        print(f"error: {_told(e)}", file=sys.stderr)
+        return 1
+
+
+def _told(e: Exception) -> str:
+    if isinstance(e, OSError) and e.strerror and e.filename:
+        return f"{e.strerror}: {e.filename}"
+    return str(e) or type(e).__name__
 
 
 if __name__ == "__main__":

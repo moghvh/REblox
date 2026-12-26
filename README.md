@@ -60,6 +60,8 @@ A capture of a game gives a folder with every client script the game had sent, u
 
 `reblox doctor` lists what is ready and what is missing.
 
+A command that fails says why in one line. To see where in the code it failed, for a bug report, set the environment variable `REBLOX_DEBUG` to 1 and run it again.
+
 ### Installation
 
 ```powershell
@@ -118,7 +120,7 @@ Tests that need `lune` are skipped when it is not installed. `python tests/corpu
 A project is one folder per game; every command below except `doctor` takes `--project DIR`, `--place ID` (default: the first place captured) and `--json`.
 
 1. `reblox doctor` - what is ready and what is missing, and how to fix it. No memory is scanned.
-2. Join the game, then `reblox capture --project DIR` - a snapshot, every script and the engine's object tree. `status` shows what is done, missing or stale and the next command; `evidence` shows what each step read, checked and did not show. `--source FILE` takes an existing snapshot, `--again` takes a new one, `--only STAGES` runs some stages, `--no-held` skips the slow one. Without a readable client it stops with an error; `--place ID` works on a kept capture instead.
+2. Join the game, then `reblox capture --project DIR` - a snapshot, every script and the engine's object tree. `status` shows what is done, missing or stale and the next command; `evidence` shows what each step read, checked and did not show. With several clients open, choose one with `--pid`. `--source FILE` takes an existing snapshot (with `--place ID`, only one of that place), `--again` takes a new one, `--only STAGES` runs some stages, `--no-held` skips the slow one. Without a readable client it stops with an error; `--place ID` works on a kept capture instead.
 3. `reblox properties --project DIR` (where the engine keeps each property; it starts a Studio of its own on an empty place to measure), `terrain --project DIR` (the ground) and `motion --project DIR` (what the place animates and how, its rigs' joint faults, which animations are missing). `motion --ask` asks a Studio which animations your place is refused, and reads the clips of those that the client had loaded out of the capture.
 4. `reblox rebuild --project DIR` - `DIR/rebuild/<place id>`: a Studio project that runs the game's own recovered client code, with a stand-in for the server and `place.rbxl` built with rojo. Your files under `ours/` are never overwritten. What the game had put on the captured character (hitboxes, welds, sounds, remotes) goes on each new character; the captured player's own avatar and accessories do not.
 5. `reblox compare --project DIR` - how complete and how right that place is against what was captured. It runs the place in Studio; `--no-studio` compares files only. It refuses a stale or failed rebuild: run `rebuild` again, or name the file with `--built`.
@@ -428,7 +430,7 @@ A rebuild that runs shows that the recovered code is complete enough to run. It 
 <details>
 <summary>Show</summary>
 
-The commands below accept `--pid`, `--name` (default `RobloxPlayerBeta.exe`), `--source FILE` (read a dump instead of a live process), `--out`, `--json`. `--out` is a directory except for `sample` (trace file, default `trace.jsonl`) and `fit` (json file). Run `reblox <cmd> --help` for the full list (`python -m reblox` works too).
+The commands below accept `--pid` (needed when several clients are open), `--name` (default `RobloxPlayerBeta.exe`), `--source FILE` (read a dump instead of a live process), `--out`, `--json`. `--out` is a directory except for `sample` (trace file, default `trace.jsonl`) and `fit` (json file). Run `reblox <cmd> --help` for the full list (`python -m reblox` works too).
 
 1. `probe` - find the process, test read access.
 2. `scan chunks [--min-version N --max-version N --min-idents N] --out DIR` - find Luau bytecode chunks; writes `DIR/chunks.jsonl`.
