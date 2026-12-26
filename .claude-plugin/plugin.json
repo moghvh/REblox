@@ -1,0 +1,13 @@
+{
+  "name": "reblox",
+  "version": "0.1.0",
+  "description": "Read a running Roblox client from outside, read-only, and rebuild and check what it does. Needs `pip install -e .[mcp]` first.",
+  "author": { "name": "reblox" },
+  "license": "MIT",
+  "mcpServers": {
+    "reblox": {
+      "command": "python",
+      "args": ["-m", "reblox.mcp_server"]
+    }
+  }
+}

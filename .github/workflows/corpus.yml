@@ -1,0 +1,42 @@
+name: decompiler corpus
+
+on:
+  push:
+    branches: [master]
+    paths: ["src/reblox/bytecode/**", "tests/corpus/**", ".github/workflows/corpus.yml"]
+  pull_request:
+    paths: ["src/reblox/bytecode/**", "tests/corpus/**", ".github/workflows/corpus.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LUNE_VERSION: "0.10.5"     # tests/corpus/baseline.json holds for this version
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install lune
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$LUNE_VERSION" --repo lune-org/lune --pattern "*linux-x86_64.zip" --dir "$RUNNER_TEMP/bin"
+          unzip -q "$RUNNER_TEMP"/bin/*.zip -d "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install REblox
+        run: pip install -e .
+      - name: Decompile the libraries and compare with the baseline
+        run: python tests/corpus/run.py

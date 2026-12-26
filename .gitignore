@@ -1,0 +1,29 @@
+runs/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.bin
+*.dmp
+*.dump
+*.rdmp
+out/
+
+# research artifacts (keep fixtures under tests/ and src/ tracked)
+*.jsonl
+*.luac
+*.luau
+chunks/
+cases/
+fit.json
+strings.json
+calibration.json
+trace*.jsonl
+!/tests/**
+!/src/**
+
+# must follow the negations above
+*.readump
+*.world.json
+worlds.jsonl
+*.egg-info/
+__pycache__/

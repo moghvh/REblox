@@ -1,0 +1,53 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LUNE_VERSION: "0.11.2"
+  ROJO_VERSION: "7.8.1"
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install lune and rojo
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $bin = Join-Path $env:RUNNER_TEMP "bin"
+          gh release download "v$env:LUNE_VERSION" --repo lune-org/lune --pattern "*windows-x86_64.zip" --dir $bin
+          gh release download "v$env:ROJO_VERSION" --repo rojo-rbx/rojo --pattern "*windows-x86_64.zip" --dir $bin
+          Get-ChildItem $bin -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath $bin -Force }
+          $bin | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Install REblox
+        run: pip install -e ".[mcp,probe,test]"
+      - name: Start both commands
+        run: |
+          reblox --version
+          python -c "import reblox.mcp_server"
+      - name: Run the tests
+        run: python -m pytest -q -rs

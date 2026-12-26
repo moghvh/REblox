@@ -1,0 +1,21 @@
+name: Feature request
+description: Something REblox should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to find out or do
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: It needs no injection, no writes to the client and no way around its anti-cheat.
+          required: true

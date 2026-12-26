@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reblox"
+version = "0.1.0"
+description = "Reverse engineering for Roblox games from your own running client: read-only capture, a Luau decompiler, rebuild and compare"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "moghvh" }]
+keywords = ["roblox", "luau", "decompiler", "reverse-engineering", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Disassemblers",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy", "zstandard"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+probe = ["psutil"]
+mcp = ["mcp>=1.9,<2"]
+
+[project.urls]
+Homepage = "https://github.com/moghvh/REblox"
+Issues = "https://github.com/moghvh/REblox/issues"
+
+[project.scripts]
+reblox = "reblox.cli:main"
+reblox-mcp = "reblox.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"reblox.bytecode" = ["*.luau"]
+"reblox.check" = ["*.luau"]
+"reblox.compare" = ["*.luau"]
+"reblox.motion" = ["*.luau"]
+"reblox.worldmap" = ["*.luau", "template/*.json", "template/*/*.luau"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = ["live: needs a running Roblox client (opt in with -m live)"]
+addopts = "-m 'not live'"

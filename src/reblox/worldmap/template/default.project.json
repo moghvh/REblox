@@ -1,0 +1,18 @@
+{
+  "name": "Rebuild",
+  "tree": {
+    "$className": "DataModel",
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "ReplicatedFirst": { "$path": "recovered" },
+    "ReplicatedStorage": {
+      "Screens": { "$path": "screens" },
+      "Remotes": {
+        "$className": "Folder",
+        "RemoteEvent": { "$className": "RemoteEvent" }
+      }
+    },
+    "Workspace": { "World": { "$path": "world" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "$path": "client" } },
+    "ServerScriptService": { "$path": "server" }
+  }
+}

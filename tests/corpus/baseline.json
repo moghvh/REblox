@@ -1,0 +1,43 @@
+{
+ "lune": "lune 0.10.5",
+ "files": 1323,
+ "chunks": 2632,
+ "places": 42803,
+ "not_compiled": [
+  "RbxUtil/modules/server-region/_codegen.luau O1",
+  "RbxUtil/modules/server-region/_codegen.luau O2",
+  "RbxUtil/modules/server-region/init.luau O1",
+  "RbxUtil/modules/server-region/init.luau O2",
+  "RbxUtil/modules/typed-remote/init.luau O1",
+  "RbxUtil/modules/typed-remote/init.luau O2",
+  "jecs/how_to/044_dont_fragment.luau O1",
+  "jecs/how_to/044_dont_fragment.luau O2",
+  "jecs/how_to/045_dont_fragment_queries.luau O1",
+  "jecs/how_to/045_dont_fragment_queries.luau O2",
+  "roact/testez.d.lua O1",
+  "roact/testez.d.lua O2",
+  "rodux/testez.d.lua O1",
+  "rodux/testez.d.lua O2"
+ ],
+ "failed": [],
+ "not_checked": [],
+ "differ": [
+  "jecs/modules/Jabby/ui/components/display/widget/borders.luau O2 2 : creates 19 functions, not 15",
+  "jecs/src/jecs.luau O1 70 query_iter_df_init: does something else",
+  "jecs/src/jecs.luau O1 70.15 it: reads something else",
+  "jecs/src/jecs.luau O1 70.9 it: does something else",
+  "jecs/src/jecs.luau O2 70 query_iter_df_init: does something else",
+  "jecs/src/jecs.luau O2 70.15 it: reads something else",
+  "jecs/src/jecs.luau O2 70.9 it: does something else",
+  "jest-lua/src/jest-circus/src/circus/__tests__/circusItFailingTestError.spec.lua O2 main : reads something else",
+  "jest-lua/src/jest-circus/src/circus/__tests__/circusItTestError.spec.lua O2 main : reads something else",
+  "react-lua/modules/react-roblox/src/client/ReactRobloxRoot.luau O1 main : does something else",
+  "react-lua/modules/react-roblox/src/client/ReactRobloxRoot.luau O2 main : does something else"
+ ],
+ "shapes": {
+  "exit_flags": 66,
+  "lines": 401184,
+  "list_moves": 4,
+  "long_lines": 1170
+ }
+}

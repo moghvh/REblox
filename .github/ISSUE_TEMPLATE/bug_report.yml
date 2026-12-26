@@ -1,0 +1,31 @@
+name: Bug report
+description: Something fails or gives a wrong result
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach captures, recovered game scripts, or anything with account names or ids.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected, and what you got, with the full error.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: For the decompiler, a small script of your own that shows it is best.
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `reblox doctor`
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `reblox --version`, and the commit.
+    validations:
+      required: true

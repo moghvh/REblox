@@ -1,0 +1,12 @@
+{
+  "name": "reblox-local",
+  "owner": { "name": "reblox" },
+  "description": "This checkout as a plugin: the reblox skill and its MCP server.",
+  "plugins": [
+    {
+      "name": "reblox",
+      "source": "./",
+      "description": "Read-only Roblox client reverse engineering: skill and MCP server."
+    }
+  ]
+}
